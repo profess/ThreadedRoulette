@@ -1,54 +1,25 @@
-cmake_minimum_required(VERSION 3.31)
-project(Roulette)
+cmake_minimum_required(VERSION 3.20)
+project(Roulette LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-set(SHARED_SOURCES
+find_package(Threads REQUIRED)
 
-        Models/color.cpp
-        Models/color.h
-
-        Models/outcome.cpp
-        Models/outcome.h
-
+add_library(roulette_shared STATIC
         Models/bet.cpp
-        Models/bet.h
-
         Models/clientinfo.cpp
-        Models/clientinfo.h
-
-        Utility/utility.cpp
-        Utility/utility.h
-
+        Models/color.cpp
         Models/messenger.cpp
-        Models/messenger.h
-
-        Utility/constants.cpp
-        Utility/constants.h
-
+        Models/outcome.cpp
         Models/wheel.cpp
-        Models/wheel.h
-
-        Models/bet.cpp
-        Models/bet.h
-
+        Utility/constants.cpp
+        Utility/utility.cpp
 )
+target_link_libraries(roulette_shared PUBLIC Threads::Threads)
 
-add_executable(Server
-        Server/server.cpp
+add_executable(Server Server/server.cpp Server/serverutility.cpp)
+target_link_libraries(Server PRIVATE roulette_shared)
 
-        Server/serverutility.cpp
-        Server/serverutility.h
-
-        ${SHARED_SOURCES}
-
-)
-
-add_executable(Client
-        Client/client.cpp
-        ${SHARED_SOURCES}
-
-        Client/clientutility.cpp
-        Client/clientutility.h
-
-)
+add_executable(Client Client/client.cpp Client/clientutility.cpp)
+target_link_libraries(Client PRIVATE roulette_shared)
