@@ -44,7 +44,6 @@ int main() {
             curr_bet.prompt_bet_amount(client);
 
             //start animation thread
-            std::cout << BET_RESULT_RECEIVED;
             std::thread bet_animation_thread(spin_wheel_animation);
 
             //send message to server

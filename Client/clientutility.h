@@ -11,7 +11,10 @@
 #include "../Utility/constants.h"
 #include "../Models/wheel.h"
 
-inline bool BET_RESULT_RECEIVED = false;
+#include <atomic>
+
+// Set by the main thread when the server replies; stops the spinning animation thread.
+inline std::atomic<bool> BET_RESULT_RECEIVED{false};
 
 int parse_bet_result(const std::string& response_string);
 bool result_is_win(std::string result);

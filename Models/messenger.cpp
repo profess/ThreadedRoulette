@@ -4,6 +4,8 @@
 
 #include "messenger.h"
 
+#include <cstring>
+
 
 Messenger::Messenger(MessageRole role) {
     this->socket_fd = socket(AF_INET, SOCK_DGRAM, 0);
@@ -31,8 +33,12 @@ Messenger::Messenger(MessageRole role) {
  */
 std::string Messenger::receive() {
 
-    int client_message_size = recvfrom(socket_fd, buffer, sizeof(buffer),
-        MSG_WAITALL, (struct sockaddr*) &client, &client_length);
+    ssize_t client_message_size = recvfrom(socket_fd, buffer, sizeof(buffer) - 1,
+        0, (struct sockaddr*) &client, &client_length);
+    if (client_message_size < 0) {
+        perror("Recv failed...");
+        return "";
+    }
 
     buffer[client_message_size] = '\0';
 

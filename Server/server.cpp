@@ -18,22 +18,15 @@
 int main() {
     init_random_seed();
     int server_balance = constants::get_server_starting_balance();
-    int threads_made = 0;
 
     std::cout << "Starting server..." << std::endl;
     Messenger messenger(SERVER);
 
+    // The dispatcher thread receives every message; this thread only runs the wheel.
+    std::thread dispatcher(dispatcher_loop, std::ref(messenger));
+
     //main game loop
     while (true) {
-        while (is_join_message(messenger.receive_no_wait())) {
-
-            //add new thread in here
-            std::cout << "New thread being made..." << std::endl;
-            threads.emplace_back(&init_thread, std::ref(messenger), threads_made);
-            threads_made++;
-        }
-        //here we want server
-        //if new player, joins, we handle that in a new thread
         std:: cout << "Spinning wheel..." << std::endl;
 
         //server-side animation
@@ -41,15 +34,15 @@ int main() {
         wheel.spin();
 
         //generating outcome
-        global_winning_outcome = Outcome::generate_random_outcome();
-        outcome_generated = true;
-        std::cout << "Spun wheel, " << global_winning_outcome.to_string() << std::endl;
-        outcome_generated = false;
+        Outcome outcome = Outcome::generate_random_outcome();
+        publish_outcome(outcome);
+        std::cout << "Spun wheel, " << outcome.to_string() << std::endl;
 
         std::cout << "Current house balance: " << server_balance << std::endl;
         std::this_thread::sleep_for(std::chrono::seconds(5));
     }
 
+    dispatcher.join();
     return 0;
 }
 
